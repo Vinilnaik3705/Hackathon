@@ -87,9 +87,10 @@ def get_claims(db_path=DB_PATH):
 
 def get_reviews(db_path=DB_PATH):
     with connect(db_path) as connection:
-        return pd.read_sql_query(
-            "SELECT claim_id, status, comment, reviewed_at FROM reviews", connection
-        )
+        return pd.read_sql_query("""
+            SELECT claim_id, NULLIF(status, 'Needs Clarification') AS status, comment, reviewed_at
+            FROM reviews
+        """, connection)
 
 
 def save_review(claim_id, status, comment, db_path=DB_PATH):

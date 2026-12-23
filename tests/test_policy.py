@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from policy import POLICY_CSV, evaluate_policy
+from policy import POLICY_CSV, evaluate_policy, summarize_policy
 
 
 def make_claim(**overrides):
@@ -61,6 +61,26 @@ def test_final_category_takes_priority_and_suggestions_do_not_apply():
     assert evaluate_policy(pd.DataFrame([unresolved])).empty
     assert evaluate_policy(pd.DataFrame([resolved]))["flag"].tolist() == ["category_limit"]
     assert evaluate_policy(pd.DataFrame([recategorised])).empty
+
+
+def test_policy_outputs_keep_incomplete_checks_separate_from_violations():
+    claims = pd.DataFrame([
+        make_claim(claim_id="CLM-1"),
+        make_claim(claim_id="CLM-2", category="", amount_inr="26000"),
+        make_claim(claim_id="CLM-3", category="Meals", amount_inr="26000"),
+        make_claim(claim_id="CLM-4", category="Hotel", merchant="Hotel", amount_inr="26000"),
+        make_claim(claim_id="CLM-5", category="", amount_inr="200"),
+    ])
+    summary = summarize_policy(claims, evaluate_policy(claims)).set_index("claim_id")
+    assert summary.at["CLM-1", "policy_outputs"] == ["Compliant"]
+    assert summary.at["CLM-2", "policy_outputs"] == ["High Value", "Uncategorised"]
+    assert summary.at["CLM-3", "policy_outputs"] == [
+        "Over Limit", "High Value", "Duplicate", "Multiple Violations"
+    ]
+    assert summary.at["CLM-4", "policy_outputs"] == ["High Value", "Missing Hotel Nights"]
+    assert summary.at["CLM-5", "policy_outputs"] == ["Uncategorised"]
+    assert summary["flag_count"].tolist() == [0, 1, 3, 1, 0]
+    assert summary["requires_review"].tolist() == [False, True, True, True, False]
 
 
 @pytest.mark.parametrize("description", ["Hotel stay", "0 nights", "1 night or 2 nights", "1 to 2 nights"])

@@ -17,6 +17,16 @@ PER_CLAIM = "Max per claim"
 PER_NIGHT = "Max per night"
 FINANCE = "Claims above this amount need Finance review"
 DUPLICATE = "Duplicate = same employee_id + claim_date + merchant + amount_inr"
+VIOLATION_LABELS = {
+    "category_limit": "Over Limit",
+    "nightly_limit": "Over Limit",
+    "duplicate": "Duplicate",
+    "finance_review": "High Value",
+}
+POLICY_OUTPUTS = (
+    "Compliant", "Over Limit", "Duplicate", "High Value", "Multiple Violations",
+    "Uncategorised", "Missing Hotel Nights",
+)
 
 
 def read_csv(path):
@@ -157,7 +167,7 @@ def finance_flags(claims, cap):
 
 
 def evaluate_policy(claims, policy_path=POLICY_CSV):
-    """Return one row per violation with columns claim_id, flag and reason."""
+    """Return one row per violation or missing-night check."""
     claims = prepare_claims(claims)
     categories = claim_categories(claims)
     limits = load_policy(policy_path)
@@ -171,3 +181,21 @@ def evaluate_policy(claims, policy_path=POLICY_CSV):
     flags.extend(finance_flags(claims, limits["Any", FINANCE]))
     flags.extend(duplicate_flags(claims))
     return pd.DataFrame(flags, columns=FLAGS)
+
+
+def summarize_policy(claims, flags):
+    """Return the policy outputs for each claim without duplicating rule checks."""
+    by_claim = flags.groupby("claim_id", sort=False)["flag"].agg(list)
+    rows = []
+    for claim_id, category in zip(claims["claim_id"].astype(str), claim_categories(claims)):
+        checks = by_claim.get(claim_id, [])
+        violations = [VIOLATION_LABELS[flag] for flag in checks if flag in VIOLATION_LABELS]
+        labels = list(dict.fromkeys(violations))
+        if len(violations) > 1:
+            labels.append("Multiple Violations")
+        if not category:
+            labels.append("Uncategorised")
+        if "missing_nights" in checks:
+            labels.append("Missing Hotel Nights")
+        rows.append((claim_id, labels or ["Compliant"], len(violations), bool(checks)))
+    return pd.DataFrame(rows, columns=["claim_id", "policy_outputs", "flag_count", "requires_review"])

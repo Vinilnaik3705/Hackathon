@@ -5,10 +5,14 @@ import streamlit as st
 
 from db import CLAIMS_CSV, COMMENT_LIMIT, STATUSES, get_claims, get_reviews, initialize
 from db import load_claims, save_review
-from policy import claim_categories, evaluate_policy
+from policy import POLICY_OUTPUTS, claim_categories, evaluate_policy, summarize_policy
 
 
-def filter_claims(claims, search, status, department, category):
+def filter_claims(claims, search, status, department, category, policy_output):
+    if policy_output == "Flagged claims":
+        claims = claims.loc[claims["requires_review"]]
+    elif policy_output != "All claims":
+        claims = claims.loc[claims["policy_outputs"].map(lambda outputs: policy_output in outputs)]
     if search:
         searchable = claims[["claim_id", "employee_name", "merchant"]].fillna("")
         matches = searchable.apply(
@@ -25,7 +29,6 @@ def filter_claims(claims, search, status, department, category):
 
 
 def show_claim(claim, reasons):
-    st.subheader(f"Claim {claim.claim_id}")
     details = {
         "Employee": claim.employee_name or claim.employee_id,
         "Department": claim.department or "Unspecified",
@@ -35,14 +38,16 @@ def show_claim(claim, reasons):
         "Amount": f"₹{claim.amount_inr:,.2f}",
         "Payment mode": claim.payment_mode or "Unspecified",
         "Description": claim.description or "Unspecified",
-        "Status": claim.status,
+        "Policy outputs": ", ".join(claim.policy_outputs),
+        "Review status": claim.status or "—",
     }
     st.dataframe(pd.DataFrame(details.items(), columns=["Field", "Value"]), hide_index=True)
-    st.markdown("**Policy violations**")
     for reason in reasons:
         st.text(f"• {reason}")
     if pd.notna(claim.reviewed_at):
         st.caption(f"Last reviewed {claim.reviewed_at}")
+    if not claim.requires_review:
+        return
 
     with st.form(f"review_{claim.claim_id}"):
         comment = st.text_area(
@@ -94,46 +99,47 @@ def main():
         st.success(notice)
 
     grouped = flags.groupby("claim_id", sort=False)["reason"].agg(list)
-    flagged = claims[claims["claim_id"].isin(grouped.index)].merge(reviews, on="claim_id", how="left")
-    flagged["status"] = flagged["status"].fillna("Pending")
-    flagged["comment"] = flagged["comment"].fillna("")
-    flagged["review_category"] = claim_categories(flagged).replace("", "Uncategorised")
-    flagged["flag_count"] = flagged["claim_id"].map(grouped.map(len))
-
-    for column, status in zip(st.columns(3), STATUSES):
-        column.metric(status, int(flagged["status"].eq(status).sum()))
-    if flagged.empty:
-        st.info("No expense claims have policy violations.")
-        return
+    outputs = summarize_policy(claims, flags)
+    reviewed_claims = claims.merge(outputs, on="claim_id").merge(reviews, on="claim_id", how="left")
+    pending = reviewed_claims["requires_review"] & reviewed_claims["status"].isna()
+    reviewed_claims.loc[pending, "status"] = "Pending"
+    reviewed_claims["status"] = reviewed_claims["status"].fillna("")
+    reviewed_claims["comment"] = reviewed_claims["comment"].fillna("")
+    reviewed_claims["review_category"] = claim_categories(reviewed_claims).replace("", "Uncategorised")
 
     search = st.text_input("Search claim ID, employee name or merchant").strip()
-    first, second, third = st.columns(3)
+    first, second, third, fourth = st.columns(4)
     status = first.selectbox("Status", ("All statuses", *STATUSES))
-    departments = sorted(flagged["department"].dropna().unique())
+    departments = sorted(reviewed_claims["department"].dropna().unique())
     department = second.selectbox("Department", ["All departments", *departments])
-    categories = sorted(flagged["review_category"].unique())
+    categories = sorted(reviewed_claims["review_category"].unique())
     category = third.selectbox("Category", ["All categories", *categories])
-    visible = filter_claims(flagged, search, status, department, category)
+    policy_output = fourth.selectbox("Policy output", ("Flagged claims", "All claims", *POLICY_OUTPUTS))
+    visible = filter_claims(reviewed_claims, search, status, department, category, policy_output)
     if visible.empty:
-        st.info("No flagged claims match your search and filters.")
+        st.info("No claims match your search and filters.")
         return
 
     st.dataframe(
-        visible[["claim_id", "employee_name", "merchant", "review_category", "amount_inr", "status", "flag_count"]],
+        visible[[
+            "claim_id", "employee_name", "merchant", "review_category", "amount_inr",
+            "policy_outputs", "status",
+        ]],
         column_config={
             "claim_id": "Claim ID",
             "employee_name": "Employee",
             "merchant": "Merchant",
             "review_category": "Category",
             "amount_inr": st.column_config.NumberColumn("Amount (INR)", format="₹ %.2f"),
-            "status": "Status",
-            "flag_count": "Violations",
+            "policy_outputs": st.column_config.ListColumn("Policy outputs", width="large"),
+            "status": "Review status",
         },
         hide_index=True,
+        height=230,
     )
-    selected = st.selectbox("Claim to review", visible["claim_id"])
+    selected = st.selectbox("Claim", visible["claim_id"])
     claim = next(visible.loc[visible["claim_id"].eq(selected)].itertuples(index=False))
-    show_claim(claim, grouped.loc[selected])
+    show_claim(claim, grouped.get(selected, []))
 
 
 main()

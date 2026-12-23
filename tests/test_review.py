@@ -52,11 +52,45 @@ def test_decision_persists_and_can_be_replaced(workspace):
     assert reviews.iloc[0]["reviewed_at"] >= row["reviewed_at"]
 
 
+def test_preserves_historical_review_comments(workspace):
+    path, db_path = workspace
+    db.load_claims(path, db_path)
+    with db.connect(db_path) as connection, connection:
+        connection.executescript("""
+            DROP TABLE reviews;
+            CREATE TABLE reviews (
+                claim_id TEXT PRIMARY KEY NOT NULL REFERENCES claims(claim_id),
+                status TEXT NOT NULL CHECK (status IN ('Approved', 'Rejected', 'Needs Clarification')),
+                comment TEXT NOT NULL CHECK (length(trim(comment)) BETWEEN 1 AND 1000),
+                reviewed_at TEXT NOT NULL
+            );
+        """)
+        connection.execute(
+            "INSERT INTO reviews VALUES (?, ?, ?, ?)",
+            ("CLM-1", "Approved", "Receipt verified.", "2026-10-04T12:00:00+00:00"),
+        )
+        connection.execute(
+            "INSERT INTO reviews VALUES (?, ?, ?, ?)",
+            ("CLM-2", "Needs Clarification", "Please attach an itemized receipt.", "2026-10-04T12:00:00+00:00"),
+        )
+    original = db.get_reviews(db_path).iloc[0].to_dict()
+    db.initialize(db_path)
+
+    reviews = db.get_reviews(db_path).set_index("claim_id")
+    assert reviews.loc["CLM-1"].to_dict() == {k: v for k, v in original.items() if k != "claim_id"}
+    assert pd.isna(reviews.loc["CLM-2", "status"])
+    assert reviews.loc["CLM-2", "comment"] == "Please attach an itemized receipt."
+    assert reviews.loc["CLM-2", "reviewed_at"] == "2026-10-04T12:00:00+00:00"
+    db.save_review("CLM-2", "Approved", "Itemized receipt verified.", db_path)
+    assert db.get_reviews(db_path).set_index("claim_id").loc["CLM-2", "status"] == "Approved"
+
+
 @pytest.mark.parametrize(
     ("claim_id", "status", "comment"),
     [
         ("CLM-1", "Approved", " "),
         ("CLM-1", "Rejected", ""),
+        ("CLM-1", "Needs Clarification", "Review note."),
         ("CLM-1", "Pending", "Review note."),
         ("CLM-1", "Approved", "a" * (db.COMMENT_LIMIT + 1)),
         ("unknown", "Approved", "Review note."),
@@ -72,46 +106,56 @@ def test_invalid_decisions_are_not_saved(workspace, claim_id, status, comment):
 
 def test_page_searches_shows_all_reasons_and_saves_decisions(workspace, monkeypatch):
     path, db_path = workspace
+    rows = pd.read_csv(path)
+    extra = [
+        {**rows.iloc[0].to_dict(), "claim_id": "CLM-3", "amount_inr": 600},
+        {**rows.iloc[0].to_dict(), "claim_id": "CLM-4", "category": "", "amount_inr": 500},
+    ]
+    pd.concat([rows, pd.DataFrame(extra)], ignore_index=True).to_csv(path, index=False)
     monkeypatch.setattr(db, "CLAIMS_CSV", path)
     monkeypatch.setattr(db, "load_claims", partial(db.load_claims, path=path, db_path=db_path))
     for name in ("initialize", "get_claims", "get_reviews", "save_review"):
         monkeypatch.setattr(db, name, partial(getattr(db, name), db_path=db_path))
 
     app_path = Path(__file__).resolve().parents[1] / "app.py"
-    page_path = "pages/4_Policy_Review.py"
     page = AppTest.from_file(str(app_path)).run()
     assert not page.exception
-    assert page.title[0].value == "SpendSense"
-    page.switch_page(page_path).run()
+    assert page.title[0].value == "Policy Review"
     page.button[0].click().run()
+    page.run()
     assert not page.exception
-    assert [metric.value for metric in page.metric] == ["2", "0", "0"]
+    assert not page.metric
+    assert "flag_count" not in page.dataframe[0].value.columns
+    assert page.selectbox[0].options == ["All statuses", "Pending", "Approved", "Rejected"]
+    assert [button.label for button in page.button] == ["Approve", "Reject"]
     assert any("per night" in item.value for item in page.text)
     assert any("Finance review" in item.value for item in page.text)
 
     page.selectbox[1].select("Sales").run()
-    assert page.selectbox[3].options == ["CLM-1"]
+    assert page.selectbox[4].options == ["CLM-1"]
     page.selectbox[2].select("Hotel").run()
-    assert "No flagged claims" in page.info[0].value
+    assert "No claims match" in page.info[0].value
     page.selectbox[1].select("All departments").run()
     page.selectbox[2].select("All categories").run()
+    for output, claim_id in (("Compliant", "CLM-3"), ("Uncategorised", "CLM-4")):
+        page.selectbox[3].select(output).run()
+        assert page.selectbox[4].options == [claim_id]
+        assert not page.button
+    page.selectbox[3].select("Flagged claims").run()
     page.text_input[0].set_value("+ GRILL").run()
-    assert page.selectbox[3].options == ["CLM-1"]
+    assert page.selectbox[4].options == ["CLM-1"]
     page.button[0].click().run()
     assert "comment" in page.error[0].value
 
     page.text_area[0].set_value("Receipt verified.")
     page.button[0].click().run()
     assert not page.exception
-    assert [metric.value for metric in page.metric] == ["1", "1", "0"]
+    assert db.get_reviews().iloc[0]["status"] == "Approved"
 
     refreshed = AppTest.from_file(str(app_path)).run()
-    refreshed.switch_page(page_path).run()
     refreshed.selectbox[0].select("Approved").run()
-    assert refreshed.selectbox[3].options == ["CLM-1"]
-    assert refreshed.text_area[0].value == "Receipt verified."
     refreshed.text_area[0].set_value("Decision updated.")
     refreshed.button[1].click().run()
     assert not refreshed.exception
-    assert [metric.value for metric in refreshed.metric] == ["1", "0", "1"]
-    assert "No flagged claims" in refreshed.info[0].value
+    assert db.get_reviews().iloc[0]["status"] == "Rejected"
+    assert "No claims match" in refreshed.info[0].value
