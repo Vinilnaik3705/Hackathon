@@ -8,9 +8,10 @@ Policy flags are intentionally NOT stored here; they are computed dynamically
 by Member 4's ``policy.py``.
 """
 
+from contextlib import contextmanager
 from datetime import datetime, timezone
 import sqlite3
-from typing import Any
+from typing import Any, Iterator
 
 import pandas as pd
 
@@ -31,9 +32,19 @@ CLAIM_COLUMNS = [
 ]
 
 
-def _get_connection(db_path: str = DB_PATH) -> sqlite3.Connection:
-    """Open a SQLite connection to ``db_path``."""
-    return sqlite3.connect(db_path)
+@contextmanager
+def _get_connection(db_path: str = DB_PATH) -> Iterator[sqlite3.Connection]:
+    """Open a SQLite connection to ``db_path`` and always close it on exit."""
+    conn = sqlite3.connect(db_path)
+    try:
+        yield conn
+    except Exception:
+        conn.rollback()
+        raise
+    else:
+        conn.commit()
+    finally:
+        conn.close()
 
 
 def _clean_text(value: Any) -> str:
