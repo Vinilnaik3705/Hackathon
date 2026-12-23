@@ -1,0 +1,6 @@
+category,rule,limit_inr
+Meals,Max per claim,1500
+Travel - Local,Max per claim,3000
+Hotel,Max per night,6000
+Any,Claims above this amount need Finance review,25000
+Any,Duplicate = same employee_id + claim_date + merchant + amount_inr,
