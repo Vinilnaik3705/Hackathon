@@ -1,0 +1,9 @@
+Keys.txt
+.env
+.venv/
+.uv-cache/
+.uv-python/
+__pycache__/
+.pytest_cache/
+*.sqlite3*
+data/expense_claims.csv
