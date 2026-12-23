@@ -16,6 +16,8 @@ from typing import Any, Iterator
 import pandas as pd
 
 DB_PATH = "spendsense.db"
+STATUSES = ("Pending", "Approved", "Rejected")
+COMMENT_LIMIT = 1000
 VALID_CATEGORY_SOURCES = {"original", "ai", "reviewer"}
 
 CLAIM_COLUMNS = [
@@ -289,20 +291,30 @@ def save_review(
     db_path: str = DB_PATH,
 ) -> None:
     """Insert or update a reviewer decision for a claim."""
+    # Upload also uses the legacy Flagged status for unresolved reviews.
+    if status not in (*STATUSES[1:], "Flagged"):
+        raise ValueError("Choose Approved or Rejected.")
+    if not isinstance(comment, str) or not comment.strip():
+        raise ValueError("Enter a reviewer comment before saving your decision.")
+    comment = comment.strip()
+    if len(comment) > COMMENT_LIMIT or "\x00" in comment:
+        raise ValueError(f"Enter a valid comment of at most {COMMENT_LIMIT} characters.")
     init_db(db_path)
     reviewed_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     with _get_connection(db_path) as conn:
-        conn.execute(
+        result = conn.execute(
             """
             INSERT INTO reviews (claim_id, status, comment, reviewed_at)
-            VALUES (?, ?, ?, ?)
+            SELECT claim_id, ?, ?, ? FROM claims WHERE claim_id = ?
             ON CONFLICT(claim_id) DO UPDATE SET
                 status = excluded.status,
                 comment = excluded.comment,
                 reviewed_at = excluded.reviewed_at
             """,
-            (_clean_text(claim_id), _clean_text(status), _clean_text(comment), reviewed_at),
+            (status, comment, reviewed_at, _clean_text(claim_id)),
         )
+        if result.rowcount != 1:
+            raise ValueError("This claim no longer exists.")
         conn.commit()
 
 
@@ -311,6 +323,6 @@ def get_reviews(db_path: str = DB_PATH) -> pd.DataFrame:
     init_db(db_path)
     with _get_connection(db_path) as conn:
         return pd.read_sql_query(
-            "SELECT * FROM reviews ORDER BY reviewed_at DESC, claim_id",
+            "SELECT claim_id, NULLIF(status, 'Needs Clarification') AS status, comment, reviewed_at FROM reviews ORDER BY reviewed_at DESC, claim_id",
             conn,
         )

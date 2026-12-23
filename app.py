@@ -30,3 +30,5 @@ st.page_link(
     label="Open Upload & Overview",
     icon="📤",
 )
+
+st.page_link("pages/4_Policy_Review.py", label="Open Policy Review")
