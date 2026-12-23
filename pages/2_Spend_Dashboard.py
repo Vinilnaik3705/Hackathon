@@ -12,7 +12,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 import db  # noqa: E402
-from frontend.utils.claims_helper import (  # noqa: E402
+from analytics import (  # noqa: E402# noqa: E402
     apply_dashboard_filters,
     build_top_employees,
     compute_dashboard_metrics,

@@ -419,17 +419,19 @@ def inject_styles() -> None:
         }
         .ss-queue-meta {
             font-size: 0.82rem;
-            color: #475569;
+            color: var(--text-color);
+            opacity: 0.72;
             margin-top: 0.2rem;
         }
         .ss-queue-title {
             font-weight: 700;
             font-size: 0.94rem;
-            color: #0F172A;
+            color: var(--text-color);
         }
         .ss-queue-desc {
             font-size: 0.84rem;
-            color: #64748B;
+            color: var(--text-color);
+            opacity: 0.72;
             margin-top: 0.15rem;
         }
         .ss-placeholder {
@@ -1043,6 +1045,8 @@ def render_ai_categorise_queue(claims_df: pd.DataFrame) -> None:
                 suggested = result["category"]
                 save_ai_category(claim_id, suggested)
                 save_final_category(claim_id, suggested, "ai")
+                # Clear stale widget state so the selectbox re-syncs from SQLite on rerun.
+                st.session_state.pop(f"cat_select_{claim_id}", None)
                 succeeded += 1
             else:
                 failures.append({"claim_id": claim_id, "error": result["error"]})
@@ -1061,6 +1065,8 @@ def render_ai_categorise_queue(claims_df: pd.DataFrame) -> None:
             final_cat = _row_text(row["final_category"]) or _row_text(row["ai_category"])
             if final_cat:
                 save_final_category(claim_id, final_cat, "reviewer")
+                # Clear stale widget state so the selectbox re-syncs from SQLite on rerun.
+                st.session_state.pop(f"cat_select_{claim_id}", None)
         st.session_state.pop("llm_failures", None)
         st.session_state["llm_last_message"] = (
             f"Confirmed {len(ai_suggested_df)} AI suggestion(s) as reviewer-verified."
@@ -1095,7 +1101,7 @@ def render_ai_categorise_queue(claims_df: pd.DataFrame) -> None:
         default_cat = final_cat or ai_cat
         if default_cat and default_cat not in row_options:
             row_options.insert(0, default_cat)
-        default_index = row_options.index(default_cat) if default_cat in row_options else 0
+        default_index = row_options.index(default_cat) if default_cat in row_options else None
 
         with st.container(border=True):
             info_col, badge_col, select_col, action_col = st.columns([3.2, 1.35, 1.75, 1.05])
@@ -1121,6 +1127,7 @@ def render_ai_categorise_queue(claims_df: pd.DataFrame) -> None:
                     label=f"Category for {claim_id}",
                     options=row_options,
                     index=default_index,
+                    placeholder="Select category...",
                     key=f"cat_select_{claim_id}",
                     label_visibility="collapsed",
                 )
@@ -1129,13 +1136,18 @@ def render_ai_categorise_queue(claims_df: pd.DataFrame) -> None:
                 if st.button(
                     "Confirm / Save",
                     key=f"confirm_btn_{claim_id}",
+                    disabled=not selected_cat,
                     use_container_width=True,
                 ):
-                    save_final_category(claim_id, selected_cat, "reviewer")
-                    st.session_state["llm_last_message"] = (
-                        f"Saved {claim_id} as '{selected_cat}' (Reviewer Confirmed)."
-                    )
-                    st.rerun()
+                    if not selected_cat:
+                        st.warning(f"Please select a category for {claim_id} before saving.")
+                    else:
+                        save_final_category(claim_id, selected_cat, "reviewer")
+                        st.session_state.pop(f"cat_select_{claim_id}", None)
+                        st.session_state["llm_last_message"] = (
+                            f"Saved {claim_id} as '{selected_cat}' (Reviewer Confirmed)."
+                        )
+                        st.rerun()
 
 
 # AI Auto-Categorise & Reviewer Confirmation queue

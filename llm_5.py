@@ -40,35 +40,48 @@ def _call_provider(
 
 
 def call_llm(prompt: str, system_prompt: str = "", json_mode: bool = True) -> str:
-    """Call Gemini first (with 1 retry on 429/503), then fall back to Groq."""
-    gemini_key = os.getenv("GEMINI_API_KEY")
-    gemini_model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
-    groq_key = os.getenv("GROQ_API_KEY")
-    groq_model = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+    """Call shared LLM_* config first, then fall back to Gemini and Groq."""
+    providers = []
+
+    shared_key = os.getenv("LLM_API_KEY", "").strip()
+    if shared_key:
+        providers.append((
+            shared_key,
+            os.getenv("LLM_BASE_URL", GROQ_BASE_URL).strip(),
+            os.getenv("LLM_MODEL", "openai/gpt-oss-20b").strip(),
+        ))
+
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if gemini_key:
+        providers.append((
+            gemini_key,
+            GEMINI_BASE_URL,
+            os.getenv("GEMINI_MODEL", "gemini-2.0-flash").strip(),
+        ))
+
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
+    if groq_key:
+        providers.append((
+            groq_key,
+            GROQ_BASE_URL,
+            os.getenv("GROQ_MODEL", "openai/gpt-oss-20b").strip(),
+        ))
+
+    if not providers:
+        raise RuntimeError("No LLM API key configured in .env (set LLM_API_KEY).")
 
     last_error = None
-
-    # 1. Try Primary: Gemini
-    if gemini_key:
-        client = _make_client(gemini_key, GEMINI_BASE_URL)
+    for api_key, base_url, model in providers:
+        client = _make_client(api_key, base_url)
         for attempt in range(2):
             try:
-                return _call_provider(client, gemini_model, prompt, system_prompt, json_mode)
+                return _call_provider(client, model, prompt, system_prompt, json_mode)
             except Exception as exc:
-                last_error = exc
-                err_str = str(exc)
-                # Retry once with a 2-second wait on temporary overload (503) or rate limit (429)
+                err_str = str(exc).replace(api_key, "[REDACTED]")
+                last_error = err_str
                 if attempt == 0 and ("503" in err_str or "429" in err_str):
                     time.sleep(2)
                     continue
                 break
-
-    # 2. Try Backup: Groq
-    if groq_key:
-        client = _make_client(groq_key, GROQ_BASE_URL)
-        try:
-            return _call_provider(client, groq_model, prompt, system_prompt, json_mode)
-        except Exception as exc:
-            last_error = exc
 
     raise RuntimeError(f"All configured LLM providers failed. Last error: {last_error}")
