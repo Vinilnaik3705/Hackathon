@@ -3,8 +3,7 @@ import sqlite3
 import pandas as pd
 import streamlit as st
 
-from db import CLAIMS_CSV, COMMENT_LIMIT, STATUSES, get_claims, get_reviews, initialize
-from db import load_claims, save_review
+from db import COMMENT_LIMIT, STATUSES, get_claims, get_reviews, save_review
 from policy import POLICY_OUTPUTS, claim_categories, evaluate_policy, summarize_policy
 
 
@@ -74,17 +73,10 @@ def main():
     st.title("Policy Review")
 
     try:
-        initialize()
         claims = get_claims()
         if claims.empty:
-            if not CLAIMS_CSV.is_file():
-                st.info("Place expense_claims.csv in the data folder to load claims.")
-                return
-            if not st.button("Load expense claims", type="primary"):
-                st.info("Load the supplied CSV to start reviewing claims.")
-                return
-            load_claims()
-            claims = get_claims()
+            st.info("Load claims in Upload & Overview to start reviewing expenses.")
+            return
         flags = evaluate_policy(claims)
         reviews = get_reviews()
     except (OSError, ValueError) as exc:
@@ -101,7 +93,7 @@ def main():
     grouped = flags.groupby("claim_id", sort=False)["reason"].agg(list)
     outputs = summarize_policy(claims, flags)
     reviewed_claims = claims.merge(outputs, on="claim_id").merge(reviews, on="claim_id", how="left")
-    pending = reviewed_claims["requires_review"] & reviewed_claims["status"].isna()
+    pending = reviewed_claims["requires_review"] & ~reviewed_claims["status"].isin(STATUSES[1:])
     reviewed_claims.loc[pending, "status"] = "Pending"
     reviewed_claims["status"] = reviewed_claims["status"].fillna("")
     reviewed_claims["comment"] = reviewed_claims["comment"].fillna("")

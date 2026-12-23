@@ -1,3 +1,5 @@
 pandas>=2.2,<4
 streamlit>=1.41,<2
 pytest>=8,<10
+openai>=1.0
+python-dotenv>=1.0

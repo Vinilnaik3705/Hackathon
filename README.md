@@ -12,7 +12,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Policy Review opens directly. Click **Load expense claims** if the database is empty. The supplied claims belong at `data/expense_claims.csv`. Keep that file and the generated `data/spendsense.sqlite3` local. The app binds to localhost and assumes one trusted local reviewer.
+Open **Upload & Overview** to import the supplied CSV, then select **Policy Review** in the sidebar. Both pages use the shared SQLite database at `spendsense.db` in the project root.
 
 Search by claim ID, employee name or merchant. Filter by review status, department, category or policy output. The page opens on flagged claims. Use the **Policy output** filter to see compliant or uncategorised claims.
 
@@ -26,7 +26,7 @@ Select a flagged claim to see every reason, enter a comment and choose **Approve
 - Duplicates require the same employee ID, date, merchant and amount. Each later claim ID points back to the earliest matching ID, independent of CSV order. Merchant spelling and case are significant.
 - Policy outputs include **Compliant**, **Over Limit**, **Duplicate**, **High Value**, **Multiple Violations** and **Uncategorised**. **Missing Hotel Nights** marks an incomplete nightly check. **Multiple Violations** requires two or more confirmed violations.
 - `policy.evaluate_policy(df, policy_path=...)` returns `claim_id`, `flag` and `reason`, one row per violation or missing-night check. `policy.summarize_policy(df, flags)` returns the display outputs and confirmed violation counts for all claims. The Claims Explorer can reuse both.
-- `db.py` provides `initialize`, `load_claims`, `get_claims`, `get_reviews` and `save_review`. The CSV loader inserts by claim ID and preserves existing claims and decisions on re-import.
+- `db.py` provides `init_db`, `upsert_claims_df`, `load_claims`, `get_claims`, `get_reviews` and `save_review`. The CSV loader inserts by claim ID and preserves existing claims and decisions on re-import.
 
 ## Run tests
 

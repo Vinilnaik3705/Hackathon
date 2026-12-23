@@ -1,3 +1,5 @@
+from contextlib import closing
+import sqlite3
 from datetime import datetime, timezone
 from functools import partial
 from pathlib import Path
@@ -28,17 +30,17 @@ def workspace(tmp_path):
     ]
     pd.DataFrame(rows).to_csv(path, index=False)
     db_path = tmp_path / "test.sqlite3"
-    db.initialize(db_path)
+    db.init_db(db_path)
     return path, db_path
 
 
 def test_decision_persists_and_can_be_replaced(workspace):
     path, db_path = workspace
-    assert db.load_claims(path, db_path) == 2
-    assert db.get_claims(db_path)["final_category"].tolist() == ["Meals", "Hotel"]
+    assert db.upsert_claims_df(pd.read_csv(path), db_path)["inserted"] == 2
+    assert db.get_claims(db_path=db_path)["final_category"].tolist() == ["Meals", "Hotel"]
     db.save_review("CLM-1", "Approved", "  Verified against receipt.  ", db_path)
-    assert db.load_claims(path, db_path) == 0
-    db.initialize(db_path)
+    assert db.upsert_claims_df(pd.read_csv(path), db_path)["inserted"] == 0
+    db.init_db(db_path)
     row = db.get_reviews(db_path).iloc[0]
     assert row["status"] == "Approved"
     assert row["comment"] == "Verified against receipt."
@@ -54,8 +56,8 @@ def test_decision_persists_and_can_be_replaced(workspace):
 
 def test_preserves_historical_review_comments(workspace):
     path, db_path = workspace
-    db.load_claims(path, db_path)
-    with db.connect(db_path) as connection, connection:
+    db.upsert_claims_df(pd.read_csv(path), db_path)
+    with closing(sqlite3.connect(db_path)) as connection, connection:
         connection.executescript("""
             DROP TABLE reviews;
             CREATE TABLE reviews (
@@ -74,7 +76,7 @@ def test_preserves_historical_review_comments(workspace):
             ("CLM-2", "Needs Clarification", "Please attach an itemized receipt.", "2026-10-04T12:00:00+00:00"),
         )
     original = db.get_reviews(db_path).iloc[0].to_dict()
-    db.initialize(db_path)
+    db.init_db(db_path)
 
     reviews = db.get_reviews(db_path).set_index("claim_id")
     assert reviews.loc["CLM-1"].to_dict() == {k: v for k, v in original.items() if k != "claim_id"}
@@ -98,7 +100,7 @@ def test_preserves_historical_review_comments(workspace):
 )
 def test_invalid_decisions_are_not_saved(workspace, claim_id, status, comment):
     path, db_path = workspace
-    db.load_claims(path, db_path)
+    db.upsert_claims_df(pd.read_csv(path), db_path)
     with pytest.raises(ValueError):
         db.save_review(claim_id, status, comment, db_path)
     assert db.get_reviews(db_path).empty
@@ -112,16 +114,15 @@ def test_page_searches_shows_all_reasons_and_saves_decisions(workspace, monkeypa
         {**rows.iloc[0].to_dict(), "claim_id": "CLM-4", "category": "", "amount_inr": 500},
     ]
     pd.concat([rows, pd.DataFrame(extra)], ignore_index=True).to_csv(path, index=False)
-    monkeypatch.setattr(db, "CLAIMS_CSV", path)
-    monkeypatch.setattr(db, "load_claims", partial(db.load_claims, path=path, db_path=db_path))
-    for name in ("initialize", "get_claims", "get_reviews", "save_review"):
+    for name in ("get_claims", "get_reviews", "save_review"):
         monkeypatch.setattr(db, name, partial(getattr(db, name), db_path=db_path))
 
-    app_path = Path(__file__).resolve().parents[1] / "app.py"
+    app_path = Path(__file__).resolve().parents[1] / "pages" / "4_Policy_Review.py"
     page = AppTest.from_file(str(app_path)).run()
     assert not page.exception
     assert page.title[0].value == "Policy Review"
-    page.button[0].click().run()
+    assert "Upload & Overview" in page.info[0].value
+    db.upsert_claims_df(pd.read_csv(path), db_path)
     page.run()
     assert not page.exception
     assert not page.metric

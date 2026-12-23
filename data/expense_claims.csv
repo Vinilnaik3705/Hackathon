@@ -1,0 +1,157 @@
+claim_id,employee_id,employee_name,department,claim_date,category,merchant,description,amount_inr,payment_mode
+CLM1042,E116,Tanvi Sharma,Sales,2026-09-01,Meals,Starbucks,Coffee with client,540,UPI
+CLM1131,E116,Tanvi Sharma,Sales,2026-09-01,Internet & Phone,Jio,Broadband bill (WFH),740,UPI
+CLM1134,E103,Rohan Reddy,Finance,2026-09-01,Meals,Swiggy,Team dinner during release,1810,Corporate Card
+CLM1023,E105,Kabir Gupta,Marketing,2026-09-02,Travel - Local,Uber,Cab to client office,780,UPI
+CLM1074,E109,Vikram Kulkarni,HR,2026-09-02,Internet & Phone,Jio,Broadband bill (WFH),870,UPI
+CLM1103,E110,Neha Singh,Marketing,2026-09-02,Meals,Swiggy,Team dinner during release,1270,Personal Card
+CLM1113,E113,Karan Pillai,Finance,2026-09-02,Travel - Local,Uber,Cab to client office,1280,Personal Card
+CLM1048,E105,Kabir Gupta,Marketing,2026-09-03,Meals,Swiggy,Team dinner during release,430,UPI
+CLM1066,E111,Siddharth Das,Sales,2026-09-03,Travel - Local,Ola,Airport drop,1010,Personal Card
+CLM1046,E106,Meera Menon,Sales,2026-09-04,Travel - Local,Uber,Cab to client office,380,Personal Card
+CLM1013,E105,Kabir Gupta,Marketing,2026-09-06,Internet & Phone,Jio,Broadband bill (WFH),1180,Corporate Card
+CLM1101,E116,Tanvi Sharma,Sales,2026-09-06,Internet & Phone,Jio,Broadband bill (WFH),1010,UPI
+CLM1082,E105,Kabir Gupta,Marketing,2026-09-07,Meals,Zomato,Working lunch,790,Corporate Card
+CLM1016,E116,Tanvi Sharma,Sales,2026-09-08,Software & Subscriptions,Udemy,Online course - cloud basics,2680,Personal Card
+CLM1127,E107,Arjun Patil,Engineering,2026-09-08,Hotel,Taj Hotels,Hotel stay Mumbai - 1 night,8740,UPI
+CLM1146,E116,Tanvi Sharma,Sales,2026-09-08,Meals,Starbucks,Coffee with client,770,Corporate Card
+CLM1015,E116,Tanvi Sharma,Sales,2026-09-09,Meals,Zomato,Working lunch,800,Personal Card
+CLM1020,E113,Karan Pillai,Finance,2026-09-11,Internet & Phone,Jio,Broadband bill (WFH),780,Personal Card
+CLM1032,E115,Rahul Mehta,Marketing,2026-09-11,,Zomato,Working lunch,340,UPI
+CLM1003,E114,Sneha Khan,HR,2026-09-12,Meals,Swiggy,Team dinner during release,1390,Corporate Card
+CLM1035,E117,Aditya Iyer,Engineering,2026-09-12,Travel - Local,Uber,Late-night cab after release,2630,Personal Card
+CLM1071,E119,Nikhil Nair,HR,2026-09-12,Meals,Zomato,Working lunch,430,UPI
+CLM1029,E101,Aarav Sharma,Sales,2026-09-13,Meals,Starbucks,Coffee with client,770,UPI
+CLM1056,E108,Isha Rao,Finance,2026-09-13,Travel - Local,Uber,Cab to client office,810,UPI
+CLM1136,E114,Sneha Khan,HR,2026-09-13,Software & Subscriptions,Udemy,Online course - cloud basics,660,UPI
+CLM1055,E117,Aditya Iyer,Engineering,2026-09-14,Meals,Zomato,Working lunch,820,Corporate Card
+CLM1132,E115,Rahul Mehta,Marketing,2026-09-14,Internet & Phone,Airtel,Mobile bill reimbursement,690,Corporate Card
+CLM1006,E110,Neha Singh,Marketing,2026-09-16,Meals,Starbucks,Coffee with client,590,UPI
+CLM1054,E106,Meera Menon,Sales,2026-09-16,Travel - Local,Uber,Late-night cab after release,2180,Personal Card
+CLM1154,E106,Meera Menon,Sales,2026-09-16,Travel - Local,Uber,Late-night cab after release,2180,Personal Card
+CLM1019,E116,Tanvi Sharma,Sales,2026-09-17,Travel - Air,Air India,Flight Bengaluru to Mumbai for workshop,10910,Personal Card
+CLM1051,E111,Siddharth Das,Sales,2026-09-17,Travel - Local,Ola,Airport drop,670,UPI
+CLM1120,E110,Neha Singh,Marketing,2026-09-17,Meals,Starbucks,Coffee with client,390,Personal Card
+CLM1130,E114,Sneha Khan,HR,2026-09-17,Internet & Phone,Airtel,Mobile bill reimbursement,610,UPI
+CLM1135,E119,Nikhil Nair,HR,2026-09-17,Internet & Phone,Jio,Broadband bill (WFH),1010,UPI
+CLM1095,E108,Isha Rao,Finance,2026-09-18,Travel - Local,Uber,Cab to client office,960,Corporate Card
+CLM1024,E106,Meera Menon,Sales,2026-09-19,Travel - Local,Uber,Cab to client office,700,Personal Card
+CLM1034,E107,Arjun Patil,Engineering,2026-09-19,Internet & Phone,Jio,Broadband bill (WFH),1040,Corporate Card
+CLM1089,E103,Rohan Reddy,Finance,2026-09-19,Travel - Local,Uber,Cab to client office,680,Corporate Card
+CLM1062,E107,Arjun Patil,Engineering,2026-09-20,Software & Subscriptions,Udemy,Online course - cloud basics,3320,UPI
+CLM1092,E113,Karan Pillai,Finance,2026-09-20,Office Supplies,Croma,HDMI adapter,1040,UPI
+CLM1156,E113,Karan Pillai,Finance,2026-09-20,Office Supplies,Croma,HDMI adapter,1040,UPI
+CLM1053,E117,Aditya Iyer,Engineering,2026-09-24,Meals,Zomato,Working lunch,650,Corporate Card
+CLM1069,E103,Rohan Reddy,Finance,2026-09-24,Travel - Local,Uber,Cab to client office,520,Corporate Card
+CLM1117,E109,Vikram Kulkarni,HR,2026-09-25,Meals,Zomato,Working lunch,750,Personal Card
+CLM1124,E115,Rahul Mehta,Marketing,2026-09-25,Meals,Starbucks,Coffee with client,420,Corporate Card
+CLM1038,E108,Isha Rao,Finance,2026-09-26,Office Supplies,Amazon,Keyboard and mouse,2090,Personal Card
+CLM1077,E110,Neha Singh,Marketing,2026-09-27,Meals,Starbucks,Coffee with client,440,UPI
+CLM1005,E119,Nikhil Nair,HR,2026-09-29,Meals,Swiggy,Team dinner during release,480,Corporate Card
+CLM1137,E119,Nikhil Nair,HR,2026-09-29,Travel - Local,Ola,Airport drop,1550,Corporate Card
+CLM1022,E114,Sneha Khan,HR,2026-09-30,Internet & Phone,Jio,Broadband bill (WFH),770,Corporate Card
+CLM1068,E117,Aditya Iyer,Engineering,2026-09-30,Internet & Phone,Airtel,Mobile bill reimbursement,990,Corporate Card
+CLM1081,E117,Aditya Iyer,Engineering,2026-09-30,Hotel,Lemon Tree,Hotel stay Delhi - 1 night,4870,UPI
+CLM1144,E107,Arjun Patil,Engineering,2026-09-30,Hotel,Lemon Tree,Hotel stay Delhi - 1 night,5360,Personal Card
+CLM1153,E107,Arjun Patil,Engineering,2026-09-30,Hotel,Lemon Tree,Hotel stay Delhi - 1 night,5360,Personal Card
+CLM1125,E111,Siddharth Das,Sales,2026-10-01,Meals,Zomato,Working lunch,490,UPI
+CLM1086,E112,Pooja Joshi,Engineering,2026-10-02,Internet & Phone,Jio,Broadband bill (WFH),720,Personal Card
+CLM1088,E109,Vikram Kulkarni,HR,2026-10-02,Meals,Swiggy,Team dinner during release,1310,Corporate Card
+CLM1078,E106,Meera Menon,Sales,2026-10-03,Travel - Local,Uber,Cab to client office,240,Corporate Card
+CLM1076,E108,Isha Rao,Finance,2026-10-04,Internet & Phone,Airtel,Mobile bill reimbursement,620,Corporate Card
+CLM1099,E116,Tanvi Sharma,Sales,2026-10-04,Travel - Local,Uber,Cab to client office,480,Corporate Card
+CLM1072,E106,Meera Menon,Sales,2026-10-05,,Swiggy,Team dinner during release,2090,UPI
+CLM1085,E102,Diya Iyer,Engineering,2026-10-05,Meals,Swiggy,Team dinner during release,1200,Personal Card
+CLM1107,E103,Rohan Reddy,Finance,2026-10-05,Office Supplies,Croma,HDMI adapter,1160,Corporate Card
+CLM1058,E120,Kavya Gupta,Marketing,2026-10-06,Meals,Starbucks,Coffee with client,530,UPI
+CLM1115,E103,Rohan Reddy,Finance,2026-10-06,Hotel,Taj Hotels,Hotel stay Mumbai - 1 night,10340,Personal Card
+CLM1138,E101,Aarav Sharma,Sales,2026-10-06,Meals,Zomato,Working lunch,870,UPI
+CLM1017,E119,Nikhil Nair,HR,2026-10-07,Internet & Phone,Jio,Broadband bill (WFH),1060,UPI
+CLM1050,E107,Arjun Patil,Engineering,2026-10-08,Travel - Air,IndiGo,Flight Bengaluru to Delhi for client visit,8260,UPI
+CLM1111,E116,Tanvi Sharma,Sales,2026-10-09,Software & Subscriptions,Canva,Canva Pro monthly,500,Personal Card
+CLM1148,E102,Diya Iyer,Engineering,2026-10-11,Travel - Local,Ola,Airport drop,1480,Corporate Card
+CLM1067,E115,Rahul Mehta,Marketing,2026-10-13,Software & Subscriptions,Canva,Canva Pro monthly,500,Personal Card
+CLM1087,E107,Arjun Patil,Engineering,2026-10-13,Hotel,Lemon Tree,Hotel stay Delhi - 1 night,5030,Personal Card
+CLM1102,E107,Arjun Patil,Engineering,2026-10-13,Travel - Air,IndiGo,Flight Bengaluru to Delhi for client visit,6400,UPI
+CLM1112,E112,Pooja Joshi,Engineering,2026-10-13,Hotel,Lemon Tree,Hotel stay Delhi - 1 night,3510,Personal Card
+CLM1011,E119,Nikhil Nair,HR,2026-10-14,Hotel,Taj Hotels,Hotel stay Mumbai - 1 night,9780,Personal Card
+CLM1014,E118,Riya Reddy,Finance,2026-10-14,Meals,Zomato,Working lunch,700,UPI
+CLM1028,E107,Arjun Patil,Engineering,2026-10-14,,Swiggy,Team dinner during release,1480,Corporate Card
+CLM1065,E114,Sneha Khan,HR,2026-10-14,Internet & Phone,Jio,Broadband bill (WFH),910,Personal Card
+CLM1142,E108,Isha Rao,Finance,2026-10-14,Meals,Starbucks,Coffee with client,660,Personal Card
+CLM1040,E120,Kavya Gupta,Marketing,2026-10-15,Internet & Phone,Jio,Broadband bill (WFH),1180,Personal Card
+CLM1018,E112,Pooja Joshi,Engineering,2026-10-16,Travel - Air,Air India,Flight Bengaluru to Mumbai for workshop,6340,Corporate Card
+CLM1036,E117,Aditya Iyer,Engineering,2026-10-16,Hotel,Lemon Tree,Hotel stay Delhi - 1 night,6590,UPI
+CLM1150,E115,Rahul Mehta,Marketing,2026-10-18,Travel - Air,Air India,Flight Bengaluru to Mumbai for workshop,12880,Personal Card
+CLM1114,E109,Vikram Kulkarni,HR,2026-10-20,Hotel,Taj Hotels,Hotel stay Mumbai - 1 night,10990,UPI
+CLM1126,E107,Arjun Patil,Engineering,2026-10-20,Internet & Phone,Jio,Broadband bill (WFH),910,UPI
+CLM1129,E103,Rohan Reddy,Finance,2026-10-20,Travel - Local,Uber,Cab to client office,680,Personal Card
+CLM1110,E112,Pooja Joshi,Engineering,2026-10-21,Travel - Local,Ola,Airport drop,630,Corporate Card
+CLM1151,E103,Rohan Reddy,Finance,2026-10-21,Client Entertainment,The Leela,Client dinner - leadership visit (8 people),32500,Personal Card
+CLM1152,E104,Ananya Nair,HR,2026-10-21,Client Entertainment,The Leela,Client dinner - leadership visit (8 people),41800,Personal Card
+CLM1027,E113,Karan Pillai,Finance,2026-10-22,Travel - Local,Uber,Late-night cab after release,600,Corporate Card
+CLM1070,E114,Sneha Khan,HR,2026-10-22,Office Supplies,Croma,HDMI adapter,880,UPI
+CLM1021,E118,Riya Reddy,Finance,2026-10-26,,Uber,Cab to client office,1240,Personal Card
+CLM1044,E107,Arjun Patil,Engineering,2026-10-26,,Swiggy,Team dinner during release,1820,Personal Card
+CLM1049,E104,Ananya Nair,HR,2026-10-26,Meals,Swiggy,Team dinner during release,2180,Corporate Card
+CLM1083,E103,Rohan Reddy,Finance,2026-10-26,Meals,Zomato,Working lunch,360,Corporate Card
+CLM1057,E101,Aarav Sharma,Sales,2026-10-27,Office Supplies,Amazon,Keyboard and mouse,1650,UPI
+CLM1060,E118,Riya Reddy,Finance,2026-10-28,Internet & Phone,Airtel,Mobile bill reimbursement,650,Corporate Card
+CLM1119,E103,Rohan Reddy,Finance,2026-10-28,Travel - Air,Air India,Flight Bengaluru to Mumbai for workshop,9920,Corporate Card
+CLM1097,E108,Isha Rao,Finance,2026-10-29,Meals,Swiggy,Team dinner during release,1840,UPI
+CLM1009,E118,Riya Reddy,Finance,2026-10-30,Meals,Zomato,Working lunch,630,Personal Card
+CLM1045,E103,Rohan Reddy,Finance,2026-10-30,Office Supplies,Croma,HDMI adapter,1180,Corporate Card
+CLM1063,E112,Pooja Joshi,Engineering,2026-10-30,Travel - Local,Uber,Cab to client office,460,Corporate Card
+CLM1105,E110,Neha Singh,Marketing,2026-10-30,Software & Subscriptions,Canva,Canva Pro monthly,500,Corporate Card
+CLM1031,E109,Vikram Kulkarni,HR,2026-10-31,Internet & Phone,Jio,Broadband bill (WFH),760,Personal Card
+CLM1039,E101,Aarav Sharma,Sales,2026-10-31,Internet & Phone,Jio,Broadband bill (WFH),830,UPI
+CLM1041,E103,Rohan Reddy,Finance,2026-10-31,Travel - Local,Uber,Cab to client office,440,Corporate Card
+CLM1047,E105,Kabir Gupta,Marketing,2026-10-31,Meals,Starbucks,Coffee with client,630,Personal Card
+CLM1106,E118,Riya Reddy,Finance,2026-10-31,Travel - Local,Uber,Cab to client office,220,Personal Card
+CLM1100,E108,Isha Rao,Finance,2026-11-03,Office Supplies,Croma,HDMI adapter,1710,Corporate Card
+CLM1140,E110,Neha Singh,Marketing,2026-11-03,Travel - Air,IndiGo,Flight Bengaluru to Delhi for client visit,11140,UPI
+CLM1145,E110,Neha Singh,Marketing,2026-11-03,Travel - Local,Uber,Late-night cab after release,2350,Corporate Card
+CLM1002,E104,Ananya Nair,HR,2026-11-04,Hotel,Lemon Tree,Hotel stay Delhi - 1 night,4360,Corporate Card
+CLM1052,E112,Pooja Joshi,Engineering,2026-11-04,Internet & Phone,Jio,Broadband bill (WFH),760,Corporate Card
+CLM1143,E113,Karan Pillai,Finance,2026-11-04,Travel - Local,Ola,Airport drop,680,Personal Card
+CLM1012,E120,Kavya Gupta,Marketing,2026-11-05,Internet & Phone,Airtel,Mobile bill reimbursement,770,Personal Card
+CLM1079,E117,Aditya Iyer,Engineering,2026-11-05,Meals,Swiggy,Team dinner during release,1250,Personal Card
+CLM1109,E105,Kabir Gupta,Marketing,2026-11-05,Meals,Starbucks,Coffee with client,440,Corporate Card
+CLM1108,E103,Rohan Reddy,Finance,2026-11-07,,Swiggy,Team dinner during release,870,Personal Card
+CLM1128,E112,Pooja Joshi,Engineering,2026-11-07,Travel - Local,Uber,Late-night cab after release,2410,Corporate Card
+CLM1118,E101,Aarav Sharma,Sales,2026-11-10,Office Supplies,Croma,HDMI adapter,1360,UPI
+CLM1123,E106,Meera Menon,Sales,2026-11-10,Travel - Air,Air India,Flight Bengaluru to Mumbai for workshop,6760,Personal Card
+CLM1139,E108,Isha Rao,Finance,2026-11-10,Meals,Swiggy,Team dinner during release,840,Personal Card
+CLM1026,E102,Diya Iyer,Engineering,2026-11-11,Meals,Starbucks,Coffee with client,500,Personal Card
+CLM1084,E113,Karan Pillai,Finance,2026-11-16,Internet & Phone,Jio,Broadband bill (WFH),820,Personal Card
+CLM1147,E113,Karan Pillai,Finance,2026-11-16,Travel - Air,IndiGo,Flight Bengaluru to Delhi for client visit,5560,Corporate Card
+CLM1073,E103,Rohan Reddy,Finance,2026-11-17,Office Supplies,Amazon,Keyboard and mouse,2870,Corporate Card
+CLM1030,E101,Aarav Sharma,Sales,2026-11-18,Travel - Air,IndiGo,Flight Bengaluru to Delhi for client visit,7320,UPI
+CLM1008,E118,Riya Reddy,Finance,2026-11-19,Software & Subscriptions,Udemy,Online course - cloud basics,1080,UPI
+CLM1075,E114,Sneha Khan,HR,2026-11-19,Internet & Phone,Jio,Broadband bill (WFH),760,UPI
+CLM1004,E119,Nikhil Nair,HR,2026-11-20,Travel - Local,Uber,Cab to client office,950,Corporate Card
+CLM1090,E113,Karan Pillai,Finance,2026-11-20,,Air India,Flight Bengaluru to Mumbai for workshop,6860,UPI
+CLM1096,E113,Karan Pillai,Finance,2026-11-20,Office Supplies,Amazon,Keyboard and mouse,940,UPI
+CLM1007,E106,Meera Menon,Sales,2026-11-21,Travel - Local,Uber,Late-night cab after release,1000,Corporate Card
+CLM1037,E118,Riya Reddy,Finance,2026-11-21,Office Supplies,Croma,HDMI adapter,970,Corporate Card
+CLM1116,E104,Ananya Nair,HR,2026-11-21,Travel - Air,Air India,Flight Bengaluru to Mumbai for workshop,12480,Corporate Card
+CLM1001,E111,Siddharth Das,Sales,2026-11-23,,Jio,Broadband bill (WFH),720,UPI
+CLM1121,E111,Siddharth Das,Sales,2026-11-23,Travel - Local,Ola,Airport drop,910,UPI
+CLM1149,E106,Meera Menon,Sales,2026-11-23,Hotel,Lemon Tree,Hotel stay Delhi - 1 night,7240,UPI
+CLM1043,E112,Pooja Joshi,Engineering,2026-11-24,Office Supplies,Amazon,Keyboard and mouse,1180,Personal Card
+CLM1080,E104,Ananya Nair,HR,2026-11-24,Software & Subscriptions,Canva,Canva Pro monthly,500,Personal Card
+CLM1091,E117,Aditya Iyer,Engineering,2026-11-24,Office Supplies,Amazon,Keyboard and mouse,2950,UPI
+CLM1098,E117,Aditya Iyer,Engineering,2026-11-24,Internet & Phone,Airtel,Mobile bill reimbursement,810,UPI
+CLM1155,E117,Aditya Iyer,Engineering,2026-11-24,Internet & Phone,Airtel,Mobile bill reimbursement,810,UPI
+CLM1061,E113,Karan Pillai,Finance,2026-11-25,Meals,Swiggy,Team dinner during release,830,Corporate Card
+CLM1064,E113,Karan Pillai,Finance,2026-11-25,Internet & Phone,Airtel,Mobile bill reimbursement,930,Corporate Card
+CLM1122,E108,Isha Rao,Finance,2026-11-25,Hotel,OYO,Hotel stay Pune - 1 night,2470,Corporate Card
+CLM1141,E114,Sneha Khan,HR,2026-11-25,Travel - Local,Uber,Cab to client office,710,Personal Card
+CLM1094,E117,Aditya Iyer,Engineering,2026-11-27,Office Supplies,Amazon,Keyboard and mouse,2240,UPI
+CLM1025,E120,Kavya Gupta,Marketing,2026-11-28,Meals,Swiggy,Team dinner during release,1950,UPI
+CLM1033,E111,Siddharth Das,Sales,2026-11-28,Office Supplies,Croma,HDMI adapter,890,Corporate Card
+CLM1104,E109,Vikram Kulkarni,HR,2026-11-28,Internet & Phone,Airtel,Mobile bill reimbursement,690,Personal Card
+CLM1010,E112,Pooja Joshi,Engineering,2026-11-29,Travel - Local,Uber,Cab to client office,1140,Corporate Card
+CLM1059,E116,Tanvi Sharma,Sales,2026-11-29,Meals,Swiggy,Team dinner during release,1340,Personal Card
+CLM1093,E105,Kabir Gupta,Marketing,2026-11-29,Travel - Air,Air India,Flight Bengaluru to Mumbai for workshop,11500,Corporate Card
+CLM1133,E117,Aditya Iyer,Engineering,2026-11-29,Internet & Phone,Airtel,Mobile bill reimbursement,860,Personal Card
