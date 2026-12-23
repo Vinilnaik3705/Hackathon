@@ -1,3 +1,34 @@
+# SpendSense
+
+SpendSense is a Streamlit app for importing expense claims, exploring spending, and reviewing policy violations. The five pages share a local SQLite database. Pandas calculates totals and checks claims against the spending limits in [expense_policy.csv](data/expense_policy.csv).
+
+## Install and run
+
+Use Git and Python 3.12. From a terminal, clone the repository and create a virtual environment.
+
+```sh
+git clone https://github.com/Vinilnaik3705/SpendSense.git
+cd SpendSense
+python -m venv .venv
+```
+
+Activate the environment with `.\.venv\Scripts\Activate.ps1` in Windows PowerShell or `source .venv/bin/activate` on macOS and Linux. Run these commands from the repository root. The dashboard needs Plotly in addition to the packages in `requirements.txt`.
+
+```sh
+python -m pip install -r requirements.txt "plotly>=5.22"
+python -m streamlit run app.py
+```
+
+Open the local URL printed by Streamlit, usually [localhost:8501](http://localhost:8501). Choose **Upload & Overview** and click **Load Sample Data**, or upload a CSV matching [the sample claims](data/expense_claims.csv). The app creates `spendsense.db` in the working directory. Reimporting an existing claim ID preserves its saved review.
+
+## Team
+
+| Member | GitHub username | Module owned |
+| --- | --- | --- |
+| Abhash Singh | [@lostParsley](https://github.com/lostParsley) | Upload & Overview, AI categorisation and shared SQLite storage |
+| Shubham Kumar | [@Cybersauraus](https://github.com/Cybersauraus) | Spend Dashboard |
+| Khushi | [@khushi44998-cmd](https://github.com/khushi44998-cmd) | Claims Explorer |
+| Vinil Naik | [@Vinilnaik3705](https://github.com/Vinilnaik3705) | Policy Review |
 | Pranav Vishal | [@pranavnitjsr23](https://github.com/pranavnitjsr23) | Ask SpendSense |
 
 ## LLM provider and model
@@ -37,4 +68,4 @@ python -m pytest -q
 python scripts/check_ground_truth.py
 ```
 
-On a fresh database, the supplied CSV conta
+On a fresh database, the supplied CSV contains 156 claims, including 8 with blank categories and 4 duplicates. Before any category changes, Policy Review lists 16 flagged claims. To check persistence, review a flagged sample claim, enter a comment, save the decision and refresh Claims Explorer.
